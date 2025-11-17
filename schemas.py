@@ -1,48 +1,39 @@
 """
-Database Schemas
+Database Schemas for Library Borrowing Management System
 
-Define your MongoDB collection schemas here using Pydantic models.
-These schemas are used for data validation in your application.
-
-Each Pydantic model represents a collection in your database.
-Model name is converted to lowercase for the collection name:
-- User -> "user" collection
-- Product -> "product" collection
-- BlogPost -> "blogs" collection
+Each Pydantic model represents a MongoDB collection. The collection name is the
+lowercase of the class name.
 """
-
 from pydantic import BaseModel, Field
-from typing import Optional
+from typing import Optional, Literal
+from datetime import datetime
 
-# Example schemas (replace with your own):
+class Officer(BaseModel):
+    name: str = Field(..., description="Full name of the officer")
+    username: str = Field(..., description="Unique login username")
+    password_hash: str = Field(..., description="Hashed password with salt")
+    role: Literal["admin", "staff"] = Field("staff", description="Role of the user")
+    is_active: bool = Field(True)
 
-class User(BaseModel):
-    """
-    Users collection schema
-    Collection name: "user" (lowercase of class name)
-    """
-    name: str = Field(..., description="Full name")
-    email: str = Field(..., description="Email address")
-    address: str = Field(..., description="Address")
-    age: Optional[int] = Field(None, ge=0, le=120, description="Age in years")
-    is_active: bool = Field(True, description="Whether user is active")
+class Book(BaseModel):
+    book_id: str = Field(..., description="Unique Book ID")
+    title: str
+    author: str
+    publisher: Optional[str] = None
+    year: Optional[int] = None
 
-class Product(BaseModel):
-    """
-    Products collection schema
-    Collection name: "product" (lowercase of class name)
-    """
-    title: str = Field(..., description="Product title")
-    description: Optional[str] = Field(None, description="Product description")
-    price: float = Field(..., ge=0, description="Price in dollars")
-    category: str = Field(..., description="Product category")
-    in_stock: bool = Field(True, description="Whether product is in stock")
+class Student(BaseModel):
+    nisn: str = Field(..., description="Student NISN")
+    name: str
+    gender: Literal["Male", "Female", "Other"]
+    class_name: str = Field(..., description="Class/Grade")
 
-# Add your own schemas here:
-# --------------------------------------------------
-
-# Note: The Flames database viewer will automatically:
-# 1. Read these schemas from GET /schema endpoint
-# 2. Use them for document validation when creating/editing
-# 3. Handle all database operations (CRUD) directly
-# 4. You don't need to create any database endpoints!
+class Borrowing(BaseModel):
+    borrowing_id: str = Field(..., description="Borrowing transaction ID")
+    book_id: str
+    student_nisn: str
+    borrow_date: datetime
+    return_due_date: datetime
+    returned_at: Optional[datetime] = None
+    daily_fine: int = Field(1000, description="Daily fine in IDR")
+    fine_total: Optional[int] = None
